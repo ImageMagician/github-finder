@@ -26,6 +26,7 @@ const UserSearch = () => {
         if (!trimmed) return;
 
         setSubmittedUserName(trimmed);
+        setUserName('');
 
         setRecentUsers((prev) => {
             const updated = [trimmed, ...prev.filter((user) => user !== trimmed)];
@@ -58,7 +59,7 @@ const UserSearch = () => {
             { recentUsers.length > 0 &&
                 <RecentSearches users={ recentUsers }
                                 onSelect={ (username) => {
-                                        setUserName(username);
+                                        setUserName('');
                                         setSubmittedUserName(username);
                                     }
                                 }
