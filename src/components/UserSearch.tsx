@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import React from "react";
 import { fetchGithubUser } from "../api/github.ts"
 import UserCard from "../components/UserCard";
-import { FaClock, FaUser } from "react-icons/fa"
+import RecentSearches from "../components/RecentSearches";
 
 const UserSearch = () => {
     const [userName, setUserName] = useState("");
@@ -49,29 +49,13 @@ const UserSearch = () => {
             )}
 
             { recentUsers.length > 0 &&
-                <div className="recent-searches">
-                    <div className="recent-header">
-                        <FaClock />
-                        <h3>Recent Searches</h3>
-                    </div>
-                    <ul>
-                        { recentUsers.map(user => (
-                            <li key={user}>
-                                <button
-                                    onClick={() => {
-                                            setSubmittedUserName(user);
-                                            setUserName(user);
-                                        }
+                <RecentSearches users={ recentUsers }
+                                onSelect={ (username) => {
+                                        setUserName(username);
+                                        setSubmittedUserName(username);
                                     }
-                                >
-                                    <FaUser className='user-icon' />
-                                    {user}
-                                </button>
-                            </li>
-                            ))
-                        }
-                    </ul>
-                </div>
+                                }
+                />
             }
         </>
     )
