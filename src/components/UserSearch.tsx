@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from "@tanstack/react-query"
 import React from "react";
-import {FaGithubAlt} from "react-icons/fa";
+import { FaGithubAlt } from "react-icons/fa";
+import { fetchGithubUser } from "../api/github.ts"
 
 const UserSearch = () => {
     const [userName, setUserName] = useState("");
@@ -9,14 +10,7 @@ const UserSearch = () => {
 
     const { data, isLoading, isError, error } = useQuery({
         queryKey: ['users', submittedUserName],
-        queryFn: async () => {
-            const res = await fetch(`${import.meta.env.VITE_GITHUB_API_URL}/users/${submittedUserName}`);
-            if (!res.ok) throw new Error('Unable to fetch users');
-
-            const data = await res.json();
-
-            return data;
-        },
+        queryFn: () => fetchGithubUser(submittedUserName),
         enabled: !!submittedUserName
     })
 
