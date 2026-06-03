@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
-import { useQuery } from "@tanstack/react-query"
+import { useQuery } from "@tanstack/react-query";
 import React from "react";
-import { fetchGithubUser } from "../api/github.ts"
+import { fetchGithubUser, searchGithubUser } from "../api/github.ts";
 import UserCard from "../components/UserCard";
 import RecentSearches from "../components/RecentSearches";
+import { useDebounce } from 'use-debounce';
+import type { GithubUser} from "../types.ts";
 
 const UserSearch = () => {
     const [userName, setUserName] = useState("");
@@ -12,11 +14,21 @@ const UserSearch = () => {
         const stored = localStorage.getItem('recentUsers');
         return stored ? JSON.parse(stored) : [];
     });
+    const [deBounceUsername, setDeBounceUsername] = useDebounce(userName, 300);
+    const [showSuggestions, setShowSuggestions] = useState(false);
 
+    // Query to fetch specific user
     const { data, isLoading, isError, error } = useQuery({
         queryKey: ['users', submittedUserName],
         queryFn: () => fetchGithubUser(submittedUserName),
         enabled: !!submittedUserName
+    })
+
+    // Query to fetch suggestions for user search
+    const { data:suggestions } = useQuery({
+        queryKey: ['github-user-suggestions', deBounceUsername],
+        queryFn: () => searchGithubUser(deBounceUsername),
+        enabled: deBounceUsername.length > 1,
     })
 
     const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
@@ -43,11 +55,28 @@ const UserSearch = () => {
             <form className={`form`}
                   onSubmit={handleSubmit}
             >
-                <input type="text"
-                       placeholder="Enter GitHub Username..."
-                       value={userName}
-                       onChange={(e) => setUserName(e.target.value)}
-                />
+                <div className="dropdown-wrapper">
+                    <input type="text"
+                           placeholder="Enter GitHub Username..."
+                           value={userName}
+                           onChange={(e) => {
+                                   const val = e.target.value;
+                                   setUserName(val);
+                                   setShowSuggestions(val.trim().length > 1)
+                                }
+                           }
+                    />
+                    { showSuggestions && suggestions?.length > 0 && (
+                        <ul className="suggestions">
+                            {suggestions.slice(0, 5).map((user:GithubUser) => (
+                                <li key={user.login}>
+                                    <img src={user.avatar_url} alt={user.login} className="avatar-xs" />
+                                    {user.login}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
                 <button type="submit">Search</button>
             </form>
             {isLoading && <p className="status">Loading...</p>}
