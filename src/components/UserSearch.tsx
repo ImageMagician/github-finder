@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from "@tanstack/react-query"
 import React from "react";
 import { fetchGithubUser } from "../api/github.ts"
@@ -8,7 +8,10 @@ import RecentSearches from "../components/RecentSearches";
 const UserSearch = () => {
     const [userName, setUserName] = useState("");
     const [submittedUserName, setSubmittedUserName] = useState("");
-    const [recentUsers, setRecentUsers] = useState<string[]>([]);
+    const [recentUsers, setRecentUsers] = useState<string[]>(() => {
+        const stored = localStorage.getItem('recentUsers');
+        return stored ? JSON.parse(stored) : [];
+    });
 
     const { data, isLoading, isError, error } = useQuery({
         queryKey: ['users', submittedUserName],
@@ -29,6 +32,10 @@ const UserSearch = () => {
             return updated.slice(0, 5);
         })
     }
+
+    useEffect( () => {
+        localStorage.setItem('recentUsers', JSON.stringify(recentUsers));
+    }, [recentUsers])
 
     return (
         <>
