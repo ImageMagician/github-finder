@@ -14,11 +14,11 @@ const UserSearch = () => {
         const stored = localStorage.getItem('recentUsers');
         return stored ? JSON.parse(stored) : [];
     });
-    const [deBounceUsername, setDeBounceUsername] = useDebounce(userName, 300);
+    const [debounceUsername] = useDebounce(userName, 300);
     const [showSuggestions, setShowSuggestions] = useState(false);
 
     // Query to fetch specific user
-    const { data, isLoading, isError, error } = useQuery({
+    const { data, isLoading, isError, error, refetch } = useQuery({
         queryKey: ['users', submittedUserName],
         queryFn: () => fetchGithubUser(submittedUserName),
         enabled: !!submittedUserName
@@ -26,9 +26,9 @@ const UserSearch = () => {
 
     // Query to fetch suggestions for user search
     const { data:suggestions } = useQuery({
-        queryKey: ['github-user-suggestions', deBounceUsername],
-        queryFn: () => searchGithubUser(deBounceUsername),
-        enabled: deBounceUsername.length > 1,
+        queryKey: ['github-user-suggestions', debounceUsername],
+        queryFn: () => searchGithubUser(debounceUsername),
+        enabled: debounceUsername.length > 1,
     })
 
     const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
@@ -69,7 +69,19 @@ const UserSearch = () => {
                     { showSuggestions && suggestions?.length > 0 && (
                         <ul className="suggestions">
                             {suggestions.slice(0, 5).map((user:GithubUser) => (
-                                <li key={user.login}>
+                                <li key={user.login}
+                                    onClick={() => {
+                                        setUserName(user.login);
+                                        setShowSuggestions(false);
+
+                                        if (submittedUserName !== user.login) {
+                                            setSubmittedUserName(user.login);
+                                        }
+                                        else {
+                                            refetch();
+                                        }
+                                    }}
+                                >
                                     <img src={user.avatar_url} alt={user.login} className="avatar-xs" />
                                     {user.login}
                                 </li>
