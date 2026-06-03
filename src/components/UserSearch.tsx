@@ -3,10 +3,12 @@ import { useQuery } from "@tanstack/react-query"
 import React from "react";
 import { fetchGithubUser } from "../api/github.ts"
 import UserCard from "../components/UserCard";
+import { FaClock, FaUser } from "react-icons/fa"
 
 const UserSearch = () => {
     const [userName, setUserName] = useState("");
     const [submittedUserName, setSubmittedUserName] = useState("");
+    const [recentUsers, setRecentUsers] = useState<string[]>([]);
 
     const { data, isLoading, isError, error } = useQuery({
         queryKey: ['users', submittedUserName],
@@ -16,7 +18,16 @@ const UserSearch = () => {
 
     const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setSubmittedUserName(userName.trim())
+
+        const trimmed = userName.trim();
+        if (!trimmed) return;
+
+        setSubmittedUserName(trimmed);
+
+        setRecentUsers((prev) => {
+            const updated = [trimmed, ...prev.filter((user) => user !== trimmed)];
+            return updated.slice(0, 5);
+        })
     }
 
     return (
@@ -36,6 +47,32 @@ const UserSearch = () => {
             {data && (
                 <UserCard user={data} />
             )}
+
+            { recentUsers.length > 0 &&
+                <div className="recent-searches">
+                    <div className="recent-header">
+                        <FaClock />
+                        <h3>Recent Searches</h3>
+                    </div>
+                    <ul>
+                        { recentUsers.map(user => (
+                            <li key={user}>
+                                <button
+                                    onClick={() => {
+                                            setSubmittedUserName(user);
+                                            setUserName(user);
+                                        }
+                                    }
+                                >
+                                    <FaUser className='user-icon' />
+                                    {user}
+                                </button>
+                            </li>
+                            ))
+                        }
+                    </ul>
+                </div>
+            }
         </>
     )
 }
