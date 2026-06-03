@@ -5,7 +5,7 @@ import { fetchGithubUser, searchGithubUser } from "../api/github.ts";
 import UserCard from "../components/UserCard";
 import RecentSearches from "../components/RecentSearches";
 import { useDebounce } from 'use-debounce';
-import type { GithubUser} from "../types.ts";
+import SuggestionDropDown from "../components/SuggestionDropDown";
 
 const UserSearch = () => {
     const [userName, setUserName] = useState("");
@@ -67,26 +67,27 @@ const UserSearch = () => {
                            }
                     />
                     { showSuggestions && suggestions?.length > 0 && (
-                        <ul className="suggestions">
-                            {suggestions.slice(0, 5).map((user:GithubUser) => (
-                                <li key={user.login}
-                                    onClick={() => {
-                                        setUserName(user.login);
-                                        setShowSuggestions(false);
+                        <SuggestionDropDown suggestions={suggestions}
+                                            show={showSuggestions}
+                                            onSelect={ (selected) => {
+                                                    setUserName('');
+                                                    setShowSuggestions(false);
 
-                                        if (submittedUserName !== user.login) {
-                                            setSubmittedUserName(user.login);
-                                        }
-                                        else {
-                                            refetch();
-                                        }
-                                    }}
-                                >
-                                    <img src={user.avatar_url} alt={user.login} className="avatar-xs" />
-                                    {user.login}
-                                </li>
-                            ))}
-                        </ul>
+                                                    if (submittedUserName !== selected) {
+                                                        setSubmittedUserName(selected);
+                                                    }
+                                                    else {
+                                                        refetch();
+                                                    }
+
+                                                    setRecentUsers((prev) => {
+                                                        const updated = [selected, ...prev.filter((user) => user !== selected)];
+                                                        return updated.slice(0, 5);
+                                                    })
+                                                }
+                                            }
+
+                        />
                     )}
                 </div>
                 <button type="submit">Search</button>
